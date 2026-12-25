@@ -45,6 +45,16 @@
   will-change: transform;
 }
 
+/* Contents never read these, so per-frame changes stop here instead of restyling them. */
+.lg-content {
+  --rx: initial;
+  --ry: initial;
+  --lift: initial;
+  --lx: initial;
+  --ly: initial;
+  --glow: initial;
+}
+
 /* Soft light spot moving under the surface. */
 .lg-light {
   position: absolute;

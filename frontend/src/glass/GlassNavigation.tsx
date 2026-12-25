@@ -123,7 +123,11 @@ export function GlassNavigation() {
             >
               <ul className="overflow-hidden">
                 {[...links, ...(user ? [] : [{ label: 'Sign In', to: '/login' }, { label: 'Get Started', to: '/register' }])].map((link) => (
-                  <li key={link.label} className="border-t border-line last:mb-2">
+                  <li
+                    key={link.label}
+                    // The bar already shows this button except on the narrowest phones.
+                    className={cn('border-t border-line last:mb-2', link.to === '/register' && 'min-[360px]:hidden')}
+                  >
                     <Link
                       to={link.to}
                       onClick={() => setOpen(false)}

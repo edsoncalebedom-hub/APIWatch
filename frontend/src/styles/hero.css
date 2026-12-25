@@ -33,6 +33,13 @@
   translate: calc(var(--px) * var(--depth, 0) * -1px) calc(var(--py) * var(--depth, 0) * -0.7px);
 }
 
+/* Stop the pointer vector inheriting into layer contents: it changes every frame, and
+   without this each change would restyle every node in the scene. */
+.layer > * {
+  --px: initial;
+  --py: initial;
+}
+
 .scene-glow {
   position: absolute;
   inset: -4% -4% -8%;

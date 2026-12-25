@@ -46,7 +46,7 @@ export function LiquidGlassCard({
           <span className="lg-ripple" />
         </span>
         <span className="lg-edge" aria-hidden="true" />
-        <div className={cn('relative h-full', contentClassName)}>{children}</div>
+        <div className={cn('lg-content relative h-full', contentClassName)}>{children}</div>
       </div>
     </Tag>
   )

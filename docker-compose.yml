@@ -1,0 +1,58 @@
+# Local stack: http://localhost:8080. The credentials below are for local use only;
+# neither Postgres nor Redis is published outside the compose network.
+x-backend: &backend
+  build: ./backend
+  environment: &env
+    ENVIRONMENT: development
+    DATABASE_URL: postgresql://apiwatch:apiwatch@postgres:5432/apiwatch
+    REDIS_URL: redis://redis:6379/0
+    PUBLIC_URL: http://localhost:8080
+    TRUSTED_PROXY_HOPS: "1"
+    SMTP_HOST: ${SMTP_HOST:-}
+    SMTP_PORT: ${SMTP_PORT:-587}
+    SMTP_USERNAME: ${SMTP_USERNAME:-}
+    SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+    SMTP_FROM: ${SMTP_FROM:-APIWatch <alerts@example.com>}
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: apiwatch
+      POSTGRES_PASSWORD: apiwatch
+    volumes: [postgres:/var/lib/postgresql/data]
+    healthcheck:
+      test: pg_isready -U apiwatch
+      interval: 3s
+      retries: 20
+  redis:
+    image: redis:8-alpine
+    healthcheck:
+      test: redis-cli ping
+      interval: 3s
+      retries: 20
+  migrate:
+    <<: *backend
+    command: alembic upgrade head
+    depends_on:
+      postgres: { condition: service_healthy }
+  api:
+    <<: *backend
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+  worker:
+    <<: *backend
+    command: python -m app.worker
+    restart: unless-stopped
+    stop_grace_period: 40s
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+  web:
+    build: ./frontend
+    ports: ["127.0.0.1:8080:8080"]
+    depends_on: [api]
+
+volumes:
+  postgres:

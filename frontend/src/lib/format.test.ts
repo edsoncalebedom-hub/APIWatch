@@ -19,7 +19,7 @@ describe('format', () => {
   })
   it('formats relative times', () => {
     const now = Date.parse('2026-01-01T12:00:00Z')
-    expect(formatAgo(null, now)).toBe('Never')
+    expect(formatAgo(null, now)).toBe('never')
     expect(formatAgo('2026-01-01T11:57:00Z', now)).toBe('3m ago')
   })
 })
