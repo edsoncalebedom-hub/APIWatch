@@ -1,0 +1,174 @@
+/*
+ * Hero scene. Laid out in the reference image's own pixel grid: 1 unit (--u) is
+ * one reference pixel, scaled to the container, so the composition keeps its
+ * proportions at any width. Phones get a tighter grid with a larger unit so the
+ * labels stay readable.
+ */
+.scene {
+  container-type: inline-size;
+  position: relative;
+}
+.scene-stage {
+  --u: calc(100cqw / 370);
+  position: relative;
+  height: calc(310 * var(--u));
+  perspective: 1300px;
+}
+.scene-plane {
+  --px: 0;
+  --py: 0;
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: rotateX(calc(var(--py) * -3deg)) rotateY(calc(var(--px) * 4.5deg));
+}
+.layer {
+  position: absolute;
+  left: calc(var(--x) * var(--u));
+  top: calc(var(--y) * var(--u));
+  width: calc(var(--w) * var(--u));
+  height: calc(var(--h) * var(--u));
+  z-index: var(--z, 1);
+  /* Nearer layers (larger --depth) slide further against the pointer. */
+  translate: calc(var(--px) * var(--depth, 0) * -1px) calc(var(--py) * var(--depth, 0) * -0.7px);
+}
+
+.scene-glow {
+  position: absolute;
+  inset: -4% -4% -8%;
+  background:
+    radial-gradient(38% 27% at 49% 29%, rgb(172 206 243 / 0.75), transparent 100%),
+    radial-gradient(38% 23% at 53% 76%, rgb(172 206 243 / 0.75), transparent 100%),
+    radial-gradient(50% 50% at 50% 50%, rgb(205 226 248 / 0.75), rgb(220 235 250 / 0.4) 55%, transparent 100%);
+}
+
+.l-window { --x: 60; --y: 51; --w: 253; --h: 188; --z: 1; --depth: 4; }
+.l-panel { --x: 187; --y: 149; --w: 86; --h: 47; --z: 2; --depth: 9; }
+.l-thread { --x: 112; --y: 120; --w: 125; --h: 70; --z: 2; --depth: 9; }
+.l-cube { --x: 150; --y: 176; --w: 28; --h: 28; --z: 3; --depth: 15; }
+.l-uptime { --x: 26; --y: 82; --w: 173; --h: 53; --z: 4; --depth: 20; }
+.l-status { --x: 227; --y: 79; --w: 114; --h: 83; --z: 5; --depth: 25; }
+.l-ring { --x: 37; --y: 157; --w: 85; --h: 95; --z: 5; --depth: 28; }
+.l-latency { --x: 219; --y: 185; --w: 112; --h: 73; --z: 6; --depth: 22; }
+.l-orb { --x: 102; --y: 235; --w: 41; --h: 41; --z: 7; --depth: 38; }
+.l-orb-sm { --x: 337; --y: 174; --w: 18; --h: 18; --z: 3; --depth: 34; }
+.l-shard { --x: 240; --y: 22; --w: 42; --h: 44; --z: 3; --depth: 32; }
+.l-shard-sm { --x: 11; --y: 172; --w: 27; --h: 35; --z: 3; --depth: 30; }
+
+@container (max-width: 480px) {
+  .scene-stage {
+    --u: calc(100cqw / 250);
+    height: calc(285 * var(--u));
+  }
+  .l-window { --x: 18; --y: 14; --w: 216; --h: 240; }
+  .l-panel { --x: 120; --y: 158; --w: 86; --h: 47; }
+  .l-thread { --x: 70; --y: 148; --w: 100; --h: 60; }
+  .l-cube { --x: 112; --y: 158; --w: 24; --h: 24; }
+  .l-uptime { --x: 0; --y: 42; --w: 173; --h: 53; }
+  .l-status { --x: 131; --y: 82; --w: 117; --h: 83; }
+  .l-ring { --x: 6; --y: 112; --w: 85; --h: 95; }
+  .l-latency { --x: 104; --y: 190; --w: 124; --h: 73; }
+  .l-orb { --x: 74; --y: 196; }
+  .l-orb-sm { --x: 230; --y: 176; }
+  .l-shard { --x: 188; --y: 12; --w: 38; --h: 40; }
+  .l-shard-sm { --x: 2; --y: 214; }
+  .layer { translate: calc(var(--px) * var(--depth, 0) * -0.5px) calc(var(--py) * var(--depth, 0) * -0.35px); }
+}
+
+/* Background window */
+.glass-window {
+  position: relative;
+  height: 100%;
+  border-radius: calc(9 * var(--u));
+  border: 1px solid rgb(176 203 233 / 0.75);
+  background: linear-gradient(160deg, rgb(222 236 251 / 0.7), rgb(198 220 244 / 0.55));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.9),
+    inset 0 calc(-3 * var(--u)) calc(6 * var(--u)) rgb(255 255 255 / 0.55),
+    0 calc(16 * var(--u)) calc(34 * var(--u)) calc(-14 * var(--u)) rgb(18 52 91 / 0.28);
+}
+.glass-window-inner {
+  position: absolute;
+  inset: calc(19 * var(--u)) calc(10 * var(--u)) calc(10 * var(--u));
+  border-radius: calc(5 * var(--u));
+  border: 1px solid rgb(255 255 255 / 0.95);
+  background: linear-gradient(165deg, rgb(255 255 255 / 0.88), rgb(238 245 252 / 0.78));
+  box-shadow: 0 1px 6px rgb(18 52 91 / 0.08);
+}
+.window-dots {
+  display: flex;
+  align-items: center;
+  gap: calc(4 * var(--u));
+}
+.window-dots i {
+  width: calc(6 * var(--u));
+  height: calc(6 * var(--u));
+  border-radius: 50%;
+  background: #8da3bf;
+}
+.window-dots i + i { background: #abc0d9; }
+.window-dots i + i + i { background: #bcd0e8; }
+
+.glass-panel {
+  height: 100%;
+  border-radius: calc(5 * var(--u));
+  border: 1px solid rgb(150 188 228 / 0.55);
+  background: linear-gradient(150deg, rgb(205 225 247 / 0.9), rgb(172 204 239 / 0.75));
+  box-shadow: inset 1px 1px 0 rgb(255 255 255 / 0.7);
+}
+
+.hero-card { --lg-radius: calc(7 * var(--u)); height: 100%; color: var(--color-navy); }
+.hero-title { font-size: calc(9.2 * var(--u)); font-weight: 600; letter-spacing: -0.01em; line-height: 1.2; }
+.hero-text { font-size: calc(8 * var(--u)); line-height: 1.2; }
+
+/* Glass orbs: caustic at the bottom, highlight at the top, thin bright rim. */
+.orb {
+  height: 100%;
+  border-radius: 50%;
+  background:
+    radial-gradient(22% 15% at 33% 22%, #fff, rgb(255 255 255 / 0.5) 55%, transparent 100%),
+    radial-gradient(14% 10% at 70% 78%, rgb(255 255 255 / 0.85), transparent 100%),
+    radial-gradient(60% 42% at 54% 92%, rgb(255 255 255 / 0.9), transparent 100%),
+    radial-gradient(circle at 50% 40%, rgb(226 239 252 / 0.45) 30%, rgb(150 190 231 / 0.55) 78%, rgb(98 145 198 / 0.6) 100%);
+  -webkit-backdrop-filter: blur(3px) brightness(1.06);
+  backdrop-filter: blur(3px) brightness(1.06);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.6),
+    inset 0 -3px 9px rgb(255 255 255 / 0.7),
+    0 calc(5 * var(--u)) calc(10 * var(--u)) calc(-3 * var(--u)) rgb(18 52 91 / 0.35);
+}
+
+/* A real CSS 3D cube, turning slowly. */
+.cube-space { height: 100%; perspective: 500px; }
+.spin-cube {
+  position: absolute;
+  inset: 14%;
+  transform-style: preserve-3d;
+  animation: cube 22s linear infinite;
+}
+.spin-cube i {
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgb(130 165 203 / 0.85);
+  border-radius: calc(2 * var(--u));
+  background: linear-gradient(140deg, rgb(255 255 255 / 0.85), rgb(200 220 242 / 0.35));
+}
+.spin-cube i:nth-child(1) { transform: translateZ(calc(10 * var(--u))); }
+.spin-cube i:nth-child(2) { transform: rotateY(90deg) translateZ(calc(10 * var(--u))); }
+.spin-cube i:nth-child(3) { transform: rotateY(180deg) translateZ(calc(10 * var(--u))); }
+.spin-cube i:nth-child(4) { transform: rotateY(-90deg) translateZ(calc(10 * var(--u))); }
+.spin-cube i:nth-child(5) { transform: rotateX(90deg) translateZ(calc(10 * var(--u))); }
+.spin-cube i:nth-child(6) { transform: rotateX(-90deg) translateZ(calc(10 * var(--u))); }
+@keyframes cube {
+  from { transform: rotateX(-28deg) rotateY(45deg); }
+  to { transform: rotateX(-28deg) rotateY(405deg); }
+}
+
+.draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw 0.9s cubic-bezier(0.5, 0, 0.2, 1) var(--draw-delay, 0s) forwards;
+}
+@keyframes draw {
+  to { stroke-dashoffset: 0; }
+}
